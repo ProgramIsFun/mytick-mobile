@@ -7,6 +7,7 @@ import { Redirect, useRouter } from 'expo-router';
 import GroupsView from '../src/components/GroupsView';
 import CalendarView from '../src/components/CalendarView';
 import EnvFilesView from '../src/components/EnvFilesView';
+import BackendUrlModal from '../src/components/BackendUrlModal';
 import { scheduleDeadlineReminders } from '../src/hooks/useLocalNotifications';
 
 interface Task {
@@ -168,6 +169,7 @@ function SettingsTab() {
   const [name, setName] = useState(user?.name || '');
   const [newPassword, setNewPassword] = useState('');
   const [msg, setMsg] = useState('');
+  const [showUrlModal, setShowUrlModal] = useState(false);
 
   const save = async () => {
     try {
@@ -181,6 +183,12 @@ function SettingsTab() {
 
   return (
     <View style={{ marginTop: 8 }}>
+      <TouchableOpacity style={ss.urlBtn} onPress={() => setShowUrlModal(true)}>
+        <Text style={ss.urlBtnText}>Backend URL</Text>
+        <Text style={ss.urlBtnArrow}>›</Text>
+      </TouchableOpacity>
+      <BackendUrlModal visible={showUrlModal} onClose={() => setShowUrlModal(false)} />
+
       <Text style={{ fontWeight: 'bold', marginBottom: 4 }}>Username</Text>
       <TextInput style={ss.input} value={username}
         onChangeText={t => setUsername(t.toLowerCase().replace(/[^a-z0-9-]/g, ''))} autoCapitalize="none" />
@@ -201,6 +209,9 @@ const ss = StyleSheet.create({
   input: { borderWidth: 1, borderColor: '#ddd', borderRadius: 8, padding: 10, marginBottom: 12, fontSize: 16 },
   btn: { backgroundColor: '#1a73e8', borderRadius: 8, padding: 12, alignItems: 'center' },
   btnText: { color: 'white', fontWeight: '600' },
+  urlBtn: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', backgroundColor: '#f5f5f5', borderRadius: 8, padding: 12, marginBottom: 16 },
+  urlBtnText: { fontSize: 16, fontWeight: '500' },
+  urlBtnArrow: { fontSize: 20, color: '#999' },
 });
 
 const s = StyleSheet.create({
