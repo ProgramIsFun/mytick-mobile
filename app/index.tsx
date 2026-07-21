@@ -15,6 +15,7 @@ export default function Login() {
   const [password, setPassword] = useState('');
   const [name, setName] = useState('');
   const [username, setUsername] = useState('');
+  const [apiUrl, setApiUrlState] = useState(getApiUrl());
   const tapCount = useRef(0);
   const tapTimer = useRef<ReturnType<typeof setTimeout>>();
 
@@ -64,9 +65,9 @@ export default function Login() {
         <Text style={s.link}>{isRegister ? 'Already have an account? Login' : "Don't have an account? Register"}</Text>
       </TouchableOpacity>
 
-      <BackendUrlSetting />
+      <BackendUrlSetting onUrlChange={setApiUrlState} />
 
-      <Text style={s.debugLabel}>API: {getApiUrl()}</Text>
+      <Text style={s.debugLabel}>API: {apiUrl}</Text>
     </View>
   );
 }

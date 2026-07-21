@@ -2,7 +2,11 @@ import React, { useState } from 'react';
 import { View, Text, TextInput, TouchableOpacity, StyleSheet, Alert } from 'react-native';
 import { getApiUrl, setApiUrl, getDefaultApiUrl } from '../api/client';
 
-export default function BackendUrlSetting() {
+interface Props {
+  onUrlChange?: (url: string) => void;
+}
+
+export default function BackendUrlSetting({ onUrlChange }: Props) {
   const [expanded, setExpanded] = useState(false);
   const [url, setUrl] = useState(getApiUrl());
 
@@ -10,6 +14,7 @@ export default function BackendUrlSetting() {
     const trimmed = url.trim().replace(/\/+$/, '');
     if (!trimmed) return;
     await setApiUrl(trimmed);
+    onUrlChange?.(trimmed);
     Alert.alert('Saved', `API URL set to:\n${trimmed}\n\nRestart the app for full effect.`);
   };
 
@@ -17,6 +22,7 @@ export default function BackendUrlSetting() {
     const def = getDefaultApiUrl();
     setUrl(def);
     await setApiUrl(def);
+    onUrlChange?.(def);
     Alert.alert('Reset', `API URL reset to default:\n${def}`);
   };
 
