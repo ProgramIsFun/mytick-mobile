@@ -2,7 +2,7 @@ import { useState, useRef } from 'react';
 import { View, Text, TextInput, TouchableOpacity, StyleSheet, Alert } from 'react-native';
 import { useAuth } from '../src/context/AuthContext';
 import { useTheme } from '../src/context/ThemeContext';
-import { api, getApiUrl } from '../src/api/client';
+import { api, getApiUrl, setApiUrl, getDefaultApiUrl } from '../src/api/client';
 import { Redirect, useRouter } from 'expo-router';
 
 export default function Login() {
@@ -14,6 +14,8 @@ export default function Login() {
   const [password, setPassword] = useState('');
   const [name, setName] = useState('');
   const [username, setUsername] = useState('');
+  const [showUrlSetting, setShowUrlSetting] = useState(false);
+  const [apiUrl, setApiUrlState] = useState(getApiUrl());
   const tapCount = useRef(0);
   const tapTimer = useRef<ReturnType<typeof setTimeout>>();
 
@@ -26,6 +28,20 @@ export default function Login() {
     } else {
       tapTimer.current = setTimeout(() => { tapCount.current = 0; }, 2000);
     }
+  };
+
+  const handleSaveUrl = async () => {
+    const trimmed = apiUrl.trim().replace(/\/+$/, '');
+    if (!trimmed) return;
+    await setApiUrl(trimmed);
+    Alert.alert('Saved', `API URL set to:\n${trimmed}\n\nRestart the app for full effect.`);
+  };
+
+  const handleResetUrl = async () => {
+    const def = getDefaultApiUrl();
+    setApiUrlState(def);
+    await setApiUrl(def);
+    Alert.alert('Reset', `API URL reset to default:\n${def}`);
   };
 
   if (loading) return <View style={[s.center, { backgroundColor: c.bg }]}><Text style={{ color: c.text }}>Loading...</Text></View>;
@@ -62,6 +78,33 @@ export default function Login() {
       <TouchableOpacity onPress={() => setIsRegister(!isRegister)} style={{ marginTop: 16 }}>
         <Text style={s.link}>{isRegister ? 'Already have an account? Login' : "Don't have an account? Register"}</Text>
       </TouchableOpacity>
+
+      <TouchableOpacity onPress={() => setShowUrlSetting(!showUrlSetting)} style={{ marginTop: 20 }}>
+        <Text style={s.settingsLink}>{showUrlSetting ? 'Hide Settings' : 'Backend Settings'}</Text>
+      </TouchableOpacity>
+
+      {showUrlSetting && (
+        <View style={s.urlSetting}>
+          <Text style={s.urlLabel}>Current: {getApiUrl()}</Text>
+          <TextInput
+            style={s.urlInput}
+            value={apiUrl}
+            onChangeText={setApiUrlState}
+            placeholder={getDefaultApiUrl()}
+            autoCapitalize="none"
+            autoCorrect={false}
+          />
+          <View style={s.urlButtons}>
+            <TouchableOpacity style={s.urlBtn} onPress={handleSaveUrl}>
+              <Text style={s.urlBtnText}>Save</Text>
+            </TouchableOpacity>
+            <TouchableOpacity style={[s.urlBtn, s.urlResetBtn]} onPress={handleResetUrl}>
+              <Text style={s.urlBtnText}>Reset</Text>
+            </TouchableOpacity>
+          </View>
+        </View>
+      )}
+
       <Text style={s.debugLabel}>API: {getApiUrl()}</Text>
     </View>
   );
@@ -76,4 +119,12 @@ const s = StyleSheet.create({
   btnText: { color: 'white', fontSize: 16, fontWeight: '600' },
   link: { color: '#1a73e8', textAlign: 'center' },
   debugLabel: { fontSize: 11, color: '#aaa', textAlign: 'center', marginTop: 24 },
+  settingsLink: { fontSize: 13, color: '#888', textAlign: 'center' },
+  urlSetting: { marginTop: 12, padding: 12, backgroundColor: '#f5f5f5', borderRadius: 8 },
+  urlLabel: { fontSize: 11, color: '#666', marginBottom: 8 },
+  urlInput: { borderWidth: 1, borderColor: '#ddd', borderRadius: 6, padding: 10, fontSize: 13, fontFamily: 'monospace', backgroundColor: '#fff' },
+  urlButtons: { flexDirection: 'row', gap: 8, marginTop: 8 },
+  urlBtn: { flex: 1, backgroundColor: '#1a73e8', borderRadius: 6, padding: 10, alignItems: 'center' },
+  urlResetBtn: { backgroundColor: '#888' },
+  urlBtnText: { color: '#fff', fontSize: 13, fontWeight: '600' },
 });
