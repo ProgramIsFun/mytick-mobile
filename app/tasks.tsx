@@ -2,7 +2,7 @@ import { useState, useEffect, useCallback } from 'react';
 import { View, Text, FlatList, TextInput, TouchableOpacity, Switch, StyleSheet, Alert, Share } from 'react-native';
 import { useAuth } from '../src/context/AuthContext';
 import { useTheme } from '../src/context/ThemeContext';
-import { api } from '../src/api/client';
+import { api, getApiUrl } from '../src/api/client';
 import { Redirect, useRouter } from 'expo-router';
 import GroupsView from '../src/components/GroupsView';
 import CalendarView from '../src/components/CalendarView';
@@ -89,6 +89,7 @@ export default function Tasks() {
         </View>
       </View>
       <Text style={[s.subtitle, { color: c.textMuted }]}>@{user.username}</Text>
+      <Text style={[s.debugLabel, { color: c.textMuted }]}>API: {getApiUrl()}</Text>
 
       <View style={s.tabs}>
         {(['tasks', 'calendar', 'groups', 'env', 'settings'] as const).map(t => (
@@ -208,6 +209,7 @@ const s = StyleSheet.create({
   header: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   title: { fontSize: 28, fontWeight: 'bold' },
   subtitle: { color: '#888', marginBottom: 8 },
+  debugLabel: { fontSize: 11, marginBottom: 8 },
   logout: { color: '#e53935', fontSize: 16 },
   tabs: { flexDirection: 'row', marginBottom: 16, gap: 4 },
   tab: { paddingVertical: 8, paddingHorizontal: 12, borderRadius: 8 },

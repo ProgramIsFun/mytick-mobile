@@ -2,7 +2,7 @@ import { useState, useRef } from 'react';
 import { View, Text, TextInput, TouchableOpacity, StyleSheet, Alert } from 'react-native';
 import { useAuth } from '../src/context/AuthContext';
 import { useTheme } from '../src/context/ThemeContext';
-import { api } from '../src/api/client';
+import { api, getApiUrl } from '../src/api/client';
 import { Redirect, useRouter } from 'expo-router';
 
 export default function Login() {
@@ -62,6 +62,7 @@ export default function Login() {
       <TouchableOpacity onPress={() => setIsRegister(!isRegister)} style={{ marginTop: 16 }}>
         <Text style={s.link}>{isRegister ? 'Already have an account? Login' : "Don't have an account? Register"}</Text>
       </TouchableOpacity>
+      <Text style={s.debugLabel}>API: {getApiUrl()}</Text>
     </View>
   );
 }
@@ -74,4 +75,5 @@ const s = StyleSheet.create({
   btn: { backgroundColor: '#1a73e8', borderRadius: 8, padding: 14, alignItems: 'center' },
   btnText: { color: 'white', fontSize: 16, fontWeight: '600' },
   link: { color: '#1a73e8', textAlign: 'center' },
+  debugLabel: { fontSize: 11, color: '#aaa', textAlign: 'center', marginTop: 24 },
 });
