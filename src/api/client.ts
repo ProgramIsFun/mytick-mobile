@@ -39,11 +39,9 @@ async function request(path: string, options: RequestInit = {}) {
       throw new Error(err.error || 'Request failed');
     }
     return res.json();
-  } catch (e: any) {
-    if (e.message === 'Network request failed') {
-      throw new Error(`Network request failed\n\nURL: ${url}\n\nCheck:\n• Backend running?\n• Same WiFi?\n• Correct IP?`);
-    }
-    throw e;
+  } catch (e: unknown) {
+    const { handleNetworkError } = await import('../utils/errors');
+    handleNetworkError(e, url);
   }
 }
 
