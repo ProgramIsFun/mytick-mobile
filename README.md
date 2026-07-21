@@ -17,7 +17,13 @@ npx expo start
 ## Build APK
 
 ```bash
-eas build --platform android --profile preview
+eas build --platform android --profile preview --local
 ```
 
-This produces an installable `.apk` file via EAS Build.
+This builds an installable `.apk` file locally. Requires Android SDK + JDK installed.
+
+To build on EAS cloud instead (requires Expo account):
+
+```bash
+eas build --platform android --profile preview
+```
